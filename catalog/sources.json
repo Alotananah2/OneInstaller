@@ -1,0 +1,14 @@
+[
+  {"name": "UTM SE", "repo": "utmapp/UTM", "asset": "UTM-SE\\.ipa$", "category": "Tools", "symbol": "desktopcomputer", "summary": "Run other operating systems in a virtual machine."},
+  {"name": "iSH", "repo": "ish-app/ish", "asset": "\\.ipa$", "category": "Tools", "symbol": "terminal", "summary": "A Linux shell on iOS."},
+  {"name": "LiveContainer", "repo": "LiveContainer/LiveContainer", "asset": "^LiveContainer\\.ipa$", "category": "Tools", "symbol": "shippingbox", "summary": "Run iOS apps inside one container app."},
+  {"name": "qBitControl", "repo": "Michael-128/qBitControl", "asset": "\\.ipa$", "category": "Tools", "symbol": "arrow.down.circle", "summary": "Remote control for a qBittorrent server."},
+  {"name": "Kiwix", "repo": "kiwix/kiwix-apple", "asset": "\\.ipa$", "category": "Reading", "symbol": "book", "summary": "Read Wikipedia and other sites offline."},
+  {"name": "Ice Cubes", "repo": "Dimillian/IceCubesApp", "asset": "\\.ipa$", "category": "Social", "symbol": "bubble.left.and.bubble.right", "summary": "A Mastodon client."},
+  {"name": "Delta", "repo": "rileytestut/Delta", "asset": "\\.ipa$", "category": "Games", "symbol": "gamecontroller", "summary": "Nintendo emulator. Bring your own games."},
+  {"name": "Provenance", "repo": "Provenance-Emu/Provenance", "asset": "iOS.*\\.ipa$|^Provenance.*\\.ipa$", "category": "Games", "symbol": "gamecontroller", "summary": "Emulator for many classic consoles. Bring your own games."},
+  {"name": "PPSSPP", "repo": "hrydgard/ppsspp", "asset": "\\.ipa$", "category": "Games", "symbol": "gamecontroller", "summary": "PSP emulator. Bring your own games."},
+  {"name": "DolphiniOS", "repo": "OatmealDome/dolphin-ios", "asset": "\\.t?ipa$", "category": "Games", "symbol": "gamecontroller", "summary": "GameCube and Wii emulator. Bring your own games."},
+  {"name": "Folium", "repo": "folium-app/Folium", "asset": "\\.ipa$", "category": "Games", "symbol": "gamecontroller", "summary": "Multi-system emulator. Bring your own games."},
+  {"name": "Amethyst", "repo": "AngelAuraMC/Amethyst-iOS", "asset": "\\.t?ipa$", "category": "Games", "symbol": "cube", "summary": "Launcher for Minecraft: Java Edition. Needs your own account."}
+]

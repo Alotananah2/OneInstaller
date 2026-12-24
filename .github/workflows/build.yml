@@ -1,0 +1,81 @@
+name: build
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: The macOS runner label (needs an iOS 27 SDK)
+        type: string
+        default: xcode-27
+  push:
+    branches: [store]
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve every app to its project's own release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tools/update-catalog.sh
+          cat TrollStoreLite/Resources/catalog.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog
+          path: TrollStoreLite/Resources/catalog.json
+          if-no-files-found: error
+  app:
+    needs: catalog
+    runs-on: ${{ inputs.runner || 'xcode-27' }}
+    timeout-minutes: 60
+    env:
+      THEOS: ${{ github.workspace }}/../theos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalog
+          path: TrollStoreLite/Resources
+      - name: Xcode with an iOS 27 SDK
+        run: |
+          set -euo pipefail
+          ls -d /Applications/Xcode*.app
+          pick=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$pick/Contents/Developer"
+          xcodebuild -version
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iPhoneOS SDK $sdk"
+          sed -i '' "s/^TARGET := iphone:clang:27.2:/TARGET := iphone:clang:$sdk:/" TrollStoreLite/Makefile RootHelper/Makefile
+          grep -h '^TARGET :=' TrollStoreLite/Makefile RootHelper/Makefile
+      - name: Theos, its 16.5 SDK and the libraries
+        run: |
+          set -euo pipefail
+          brew install ldid-procursus libarchive openssl@3 pkg-config make || brew install ldid libarchive openssl@3 pkg-config make
+          git clone --depth 1 --recursive --shallow-submodules https://github.com/theos/theos "$THEOS"
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks "$RUNNER_TEMP/sdks"
+          git -C "$RUNNER_TEMP/sdks" sparse-checkout set iPhoneOS16.5.sdk
+          cp -R "$RUNNER_TEMP/sdks/iPhoneOS16.5.sdk" "$THEOS/sdks/"
+      - name: Build
+        run: |
+          set -euo pipefail
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          export PKG_CONFIG_PATH="$(brew --prefix openssl@3)/lib/pkgconfig"
+          make make_trollstore_lite
+      - name: Collect the rootless package and an .ipa of the app
+        run: |
+          set -euo pipefail
+          mkdir -p out/Payload out/deb
+          deb=$(ls TrollStoreLite/packages/*iphoneos-arm64.deb | tail -1)
+          cp "$deb" out/
+          (cd out/deb && ar x "../$(basename "$deb")" && tar xf data.tar.*)
+          app=$(find out/deb -type d -name TrollStoreLite.app | head -1)
+          test -s "$app/catalog.json" && test -s "$app/trollstorehelper" && test -s "$app/TrollStoreLite"
+          cp -R "$app" out/Payload/
+          (cd out && zip -qry OneInstaller.ipa Payload && rm -rf Payload deb && shasum -a 256 *)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OneInstaller
+          path: out/*
+          if-no-files-found: error

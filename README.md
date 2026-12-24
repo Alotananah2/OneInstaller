@@ -21,6 +21,13 @@ At the time of writing, no iOS 26+ jailbreaks exist, so it can't be installed on
 - Confirmations are proper two-button SwiftUI alerts.
 - Error-181 LaunchServices patches kept in `RootHelper/{devmode,uicache}.m`.
 
+## Store tab (this fork)
+
+The Store tab lists open source apps and installs them from each project's own GitHub releases. The list is
+`TrollStoreLite/Resources/catalog.json`, which the app also downloads from this repository's `main` branch, so a new
+app needs no new build. To add one, add it to `catalog/sources.json` and run the "build" workflow:
+`tools/update-catalog.sh` keeps only projects whose releases contain a matching `.ipa`.
+
 ## Installing
 
 Simply install the deb from [releases](https://github.com/denis0001-dev/OneInstaller/releases/latest) `TrollStoreLite/packages/` with your package manager. A jailbreak is required.

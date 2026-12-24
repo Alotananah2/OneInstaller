@@ -43,6 +43,11 @@ struct TSRootView: View {
                     TSAppsView(model: appsModel)
                 }
             }
+            Tab("Store", systemImage: "bag.fill", value: 3) {
+                NavigationStack {
+                    TSStoreView(showApps: { selection = 0 })
+                }
+            }
             Tab("Settings", systemImage: "gear", value: 1) {
                 NavigationStack {
                     TSSettingsView()
