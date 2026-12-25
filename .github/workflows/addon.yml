@@ -1,0 +1,57 @@
+# The part iOS needs before OneInstaller can run: OneiOS's own rootless bootstrap (jb.tar.gz: Procursus, Sileo,
+# oneios-ipa and the uicache shim), built from the OneiOS release named below.
+name: addon
+on:
+  workflow_dispatch:
+  push:
+    branches: [addon]
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: akshaynexus/OneiOS
+          ref: v0.1.117
+      - name: The newest Xcode
+        run: |
+          set -euo pipefail
+          pick=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$pick/Contents/Developer"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-path
+      - name: ldid and zstd
+        run: |
+          set -euo pipefail
+          command -v zstd || brew install zstd
+          brew install ldid-procursus || brew install ldid
+          ldid 2>&1 | head -1 || true
+      - name: oneios-tool
+        run: |
+          set -euo pipefail
+          rustup show active-toolchain || rustup default stable
+          cargo build --release --manifest-path tools/oneios-tool/Cargo.toml -p oneios-tool
+      - name: The bootstrap
+        run: |
+          set -euo pipefail
+          tool=$(find tools/oneios-tool/target out -type f -name oneios-tool -perm -u+x 2>/dev/null | head -1)
+          "$tool" build ikernel jailbreak
+          ls -la out/ikernel-cache/jailbreak
+          tar tzf out/ikernel-cache/jailbreak/jb.tar.gz | grep -E "usr/bin/(oneios-ipa|uicache)$|Sileo.app/Info.plist|bin/sh$"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jb-${{ matrix.runner }}
+          path: |
+            out/ikernel-cache/jailbreak/jb.tar.gz
+            out/ikernel-cache/jailbreak/manifest.txt
+          if-no-files-found: error
