@@ -1,11 +1,6 @@
 name: build
 on:
   workflow_dispatch:
-    inputs:
-      runner:
-        description: The macOS runner label (needs an iOS 26 SDK or newer)
-        type: string
-        default: macos-15-intel
   push:
     branches: [store]
 permissions:
@@ -28,7 +23,11 @@ jobs:
           if-no-files-found: error
   app:
     needs: catalog
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     env:
       THEOS: ${{ github.workspace }}/../theos
@@ -80,6 +79,6 @@ jobs:
           (cd out && zip -qry OneInstaller.ipa Payload && rm -rf Payload deb && shasum -a 256 *)
       - uses: actions/upload-artifact@v4
         with:
-          name: OneInstaller
+          name: OneInstaller-${{ matrix.runner }}
           path: out/*
           if-no-files-found: error
