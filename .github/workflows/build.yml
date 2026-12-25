@@ -5,7 +5,7 @@ on:
       runner:
         description: The macOS runner label (needs an iOS 26 SDK or newer)
         type: string
-        default: macos-latest
+        default: macos-15-intel
   push:
     branches: [store]
 permissions:
@@ -28,7 +28,7 @@ jobs:
           if-no-files-found: error
   app:
     needs: catalog
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 60
     env:
       THEOS: ${{ github.workspace }}/../theos
