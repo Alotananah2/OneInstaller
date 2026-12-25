@@ -59,6 +59,8 @@ jobs:
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks "$RUNNER_TEMP/sdks"
           git -C "$RUNNER_TEMP/sdks" sparse-checkout set iPhoneOS16.5.sdk
           cp -R "$RUNNER_TEMP/sdks/iPhoneOS16.5.sdk" "$THEOS/sdks/"
+          "$THEOS/bin/swift-bootstrapper.pl" "$(xcrun -f swift)" "$THEOS/vendor/swift-support" "echo Building Swift support tools"
+          test -x "$THEOS/vendor/swift-support/.theos_build/release/generate-output-file-map"
       - name: Build
         run: |
           set -euo pipefail
