@@ -29,9 +29,11 @@ jobs:
   app:
     needs: catalog
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
-    timeout-minutes: 60
+    timeout-minutes: 180
     env:
       THEOS: ${{ github.workspace }}/../theos
+      HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
